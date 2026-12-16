@@ -41,5 +41,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Preview compatible dependency fixes
-        run: npm audit fix --package-lock-only --ignore-scripts --dry-run --json
+      - name: Generate compatible patched lockfile
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts || test -f package-lock.json
+          node -e 'console.log("LOCKFILE_BEGIN"); console.log(require("fs").readFileSync("package-lock.json", "utf8")); console.log("LOCKFILE_END")'
+          npm audit --audit-level=high
