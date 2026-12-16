@@ -43,6 +43,7 @@ jobs:
           persist-credentials: false
       - name: Generate compatible patched lockfile
         run: |
+          npm install mongoose@9.13.6 --package-lock-only --ignore-scripts
           npm audit fix --package-lock-only --ignore-scripts || test -f package-lock.json
-          node -e 'console.log("LOCKFILE_BEGIN"); console.log(require("fs").readFileSync("package-lock.json", "utf8")); console.log("LOCKFILE_END")'
+          node -e 'console.log("MANIFEST_BEGIN"); console.log(require("fs").readFileSync("package.json", "utf8")); console.log("MANIFEST_END"); console.log("LOCKFILE_BEGIN"); console.log(require("fs").readFileSync("package-lock.json", "utf8")); console.log("LOCKFILE_END")'
           npm audit --audit-level=high
