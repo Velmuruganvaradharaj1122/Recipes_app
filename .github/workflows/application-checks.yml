@@ -34,3 +34,12 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts
       - name: Audit dependencies
         run: npm audit --audit-level=high
+  remediation-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preview compatible dependency fixes
+        run: npm audit fix --package-lock-only --ignore-scripts --dry-run --json
