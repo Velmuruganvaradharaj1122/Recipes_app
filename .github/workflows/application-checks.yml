@@ -23,6 +23,7 @@ jobs:
           node --check models/Recipe.js
           node --check routes/recipeRoutes.js
           node --check config/db.js
+          node -e "const assert = require('node:assert/strict'); const Recipe = require('./models/Recipe'); assert.ok(new Recipe({}).validateSync()); assert.equal(new Recipe({title:'Test',ingredients:['water'],instructions:'Mix'}).validateSync(), undefined)"
   dependency-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -31,19 +32,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Prepare dependency metadata
-        run: npm install --package-lock-only --ignore-scripts
+        run: npm ci --ignore-scripts
       - name: Audit dependencies
         run: npm audit --audit-level=high
-  remediation-preview:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Generate compatible patched lockfile
-        run: |
-          npm install mongoose@9.13.6 --package-lock-only --ignore-scripts
-          npm audit fix --package-lock-only --ignore-scripts || test -f package-lock.json
-          node -e 'console.log("MANIFEST_BEGIN"); console.log(require("fs").readFileSync("package.json", "utf8")); console.log("MANIFEST_END"); console.log("LOCKFILE_BEGIN"); console.log(require("fs").readFileSync("package-lock.json", "utf8")); console.log("LOCKFILE_END")'
-          npm audit --audit-level=high
