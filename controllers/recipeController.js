@@ -7,7 +7,7 @@ exports.createRecipe = async (req, res) => {
         const savedRecipe = await newRecipe.save();
         res.status(201).json(savedRecipe);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(400).json({ error: 'Invalid recipe data' });
     }
 };
 
@@ -17,7 +17,7 @@ exports.getAllRecipes = async (req, res) => {
         const recipes = await Recipe.find();
         res.status(200).json(recipes);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.name === 'CastError' || err.name === 'ValidationError' ? 400 : 500).json({ error: 'Unable to process recipe request' });
     }
 };
 
@@ -28,7 +28,7 @@ exports.getRecipeById = async (req, res) => {
         if (!recipe) return res.status(404).json({ message: 'Recipe not found' });
         res.status(200).json(recipe);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.name === 'CastError' || err.name === 'ValidationError' ? 400 : 500).json({ error: 'Unable to process recipe request' });
     }
 };
 
@@ -38,12 +38,12 @@ exports.updateRecipe = async (req, res) => {
         const updatedRecipe = await Recipe.findByIdAndUpdate(
             req.params.id, 
             req.body, 
-            { new: true } 
+            { new: true, runValidators: true } 
         );
         if (!updatedRecipe) return res.status(404).json({ message: 'Recipe not found' });
         res.status(200).json(updatedRecipe);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.name === 'CastError' || err.name === 'ValidationError' ? 400 : 500).json({ error: 'Unable to process recipe request' });
     }
 };
 
@@ -53,6 +53,6 @@ exports.deleteRecipe = async (req, res) => {
         if (!deletedRecipe) return res.status(404).json({ message: 'Recipe not found' });
         res.status(200).json({ message: 'Recipe deleted successfully' });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.name === 'CastError' || err.name === 'ValidationError' ? 400 : 500).json({ error: 'Unable to process recipe request' });
     }
 };
